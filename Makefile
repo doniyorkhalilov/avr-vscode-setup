@@ -1,138 +1,139 @@
 # ===================================================================================
-# Loyiha Sozlamalari - BU YERNI O'ZGARTIRISHINGIZ MUMKIN
+# Project Settings - YOU CAN MODIFY THIS SECTION
 # ===================================================================================
 
-# Mikrokontroller turi
+# Microcontroller type
 MCU = atmega8
-# ATmega328P uchun: MCU = atmega328p
+# For ATmega328P: MCU = atmega328p
 
-# Mikrokontrollerning ishlash chastotasi (Gerslarda)
-# _delay_ms() kabi funksiyalar to'g'ri ishlashi uchun JUDA MUHIM!
-# DIQQAT: F_CPU qiymati Proteus sozlamalari bilan bir xil bo'lishi SHART!
+# Microcontroller clock frequency (in Hertz)
+# VERY IMPORTANT for correct operation of functions like _delay_ms()
+# NOTE: F_CPU must match the Proteus simulation frequency!
 F_CPU = 1000000UL
-# 8 MHz uchun: F_CPU = 8000000UL
-# 16 MHz uchun: F_CPU = 16000000UL
+# For 8 MHz: F_CPU = 8000000UL
+# For 16 MHz: F_CPU = 16000000UL
 
-# Hosil bo'ladigan fayllarning nomi (loyihangiz nomi bilan bir xil bo'lishi tavsiya etiladi)
+# Output file name (recommended to match your project name)
 TARGET = main
 
-# Dasturchi (programmer) turi (masalan, usbasp, arduino, stk500v1)
+# Programmer type (e.g., usbasp, arduino, stk500v1)
 PROGRAMMER = usbasp
 
-# Chiqish papkasi
+# Output folder
 OUT_DIR = out
 
 
 # ===================================================================================
-# Kompilyator va vositalar sozlamalari - Odatda o'zgartirish shart emas
+# Compiler and tool settings - Usually no need to change
 # ===================================================================================
 
-# Kompilyator buyruqlari
+# Compiler commands
 CC = avr-gcc
 OBJCOPY = avr-objcopy
 SIZE = avr-size
 AVRDUDE = avrdude
 
-# .c fayllaringiz (agar ko'p bo'lsa, probel bilan ajratib yozing: main.c uart.c adc.c)
+# Your .c files (if multiple, separate with space: main.c uart.c adc.c)
 SOURCES = $(TARGET).c
 
-# C kompilyatori uchun flaglar (sozlamalar)
-# -Os: Kod hajmini optimallashtirish
-# -Wall: Barcha ogohlantirishlarni ko'rsatish
-# -mmcu: Mikrokontroller turini belgilash
-# -DF_CPU: Chastotani belgilash (_delay_ms uchun zarur)
+# Compiler flags for C
+# -Os: Optimize for size
+# -Wall: Show all warnings
+# -mmcu: Specify microcontroller type
+# -DF_CPU: Define frequency (required for _delay_ms)
 CFLAGS = -Os -Wall -mmcu=$(MCU) -DF_CPU=$(F_CPU)
 
-# Obyekt fayllari (.o) ro'yxati avtomatik hosil qilinadi
+# Object files (.o) will be automatically generated
 OBJECTS = $(addprefix $(OUT_DIR)/, $(SOURCES:.c=.o))
 
 
 # ===================================================================================
-# Makefile Qoidalari (Rules)
+# Makefile Rules
 # ===================================================================================
 
-# Asosiy qoida: "make all" yoki shunchaki "make" buyrug'i uchun
+# Main rule: for "make all" or simply "make"
 all: prepare $(OUT_DIR)/$(TARGET).hex
 	@echo "Build completed successfully!"
 	@echo "MCU: $(MCU), F_CPU: $(F_CPU)"
 	@$(SIZE) $(OUT_DIR)/$(TARGET).elf
 
-# Out papkasini tayyorlash va tozalash (Windows uchun)
+# Prepare the output directory (for Windows)
 prepare:
 	@echo "Preparing build directory..."
 	@if exist $(OUT_DIR) rmdir /S /Q $(OUT_DIR)
 	@if not exist $(OUT_DIR) mkdir $(OUT_DIR)
 
-# .hex faylini .elf faylidan yaratish qoidasi
+# Rule to generate .hex file from .elf
 $(OUT_DIR)/$(TARGET).hex: $(OUT_DIR)/$(TARGET).elf
 	@echo "Creating HEX file..."
 	$(OBJCOPY) -O ihex -R .eeprom $< $@
 
-# .elf faylini obyekt fayllaridan (.o) yaratish qoidasi
+# Rule to generate .elf from object files
 $(OUT_DIR)/$(TARGET).elf: $(OBJECTS)
 	@echo "Linking object files..."
 	$(CC) $(CFLAGS) $^ -o $@
 
-# .c fayllaridan .o fayllarini yaratish qoidasi
+# Rule to compile .c files into .o object files
 $(OUT_DIR)/%.o: %.c
 	@echo "Compiling $<..."
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Loyihani tozalash qoidasi ("make clean")
+# Rule to clean project files ("make clean")
 clean:
 	@echo "Cleaning project files..."
 	@if exist $(OUT_DIR) rmdir /S /Q $(OUT_DIR)
 
+
 # -----------------------------------------------------------------------------------
-# FUSE BITLARINI SOZLASH
+# FUSE BIT SETTINGS
 # -----------------------------------------------------------------------------------
-# MUHIM ESLATMA:
-# - Fuse bitlar mikrokontrollerning ishlash chastotasini belgilaydi
-# - Proteus simulyatsiyasida fuse bitlar kerak emas (Proteusda chastotani o'zi sozlaysiz)
-# - Haqiqiy qurilmada fuse bitlarni faqat BIR MARTA sozlash kerak
-# - Noto'g'ri fuse sozlamalari mikrokontrollerni ishlamay qolishiga olib kelishi mumkin!
-#
+# IMPORTANT NOTE:
+# - Fuse bits define the operating frequency of the microcontroller
+# - In Proteus simulation, fuse bits are NOT required (set clock in Proteus)
+# - On real hardware, fuse bits must be set ONLY ONCE
+# - Incorrect fuse settings may brick your microcontroller!
+
 # -----------------------------------------------------------------------------------
-# ATmega8 uchun FUSE sozlamalari:
+# FUSE settings for ATmega8:
 # -----------------------------------------------------------------------------------
-# 1 MHz (zavod sozlamasi, CKDIV8 yoqilgan):
+# 1 MHz (Factory default, CKDIV8 enabled):
 #    LFUSE: 0xE1 (Internal RC 8MHz / 8 = 1MHz)
 #    HFUSE: 0xD9
-#    Makefile da: F_CPU = 1000000UL
+#    Makefile: F_CPU = 1000000UL
 #
-# 8 MHz (CKDIV8 o'chirilgan):
+# 8 MHz (CKDIV8 disabled):
 #    LFUSE: 0xE4 (Internal RC 8MHz)
 #    HFUSE: 0xD9
-#    Makefile da: F_CPU = 8000000UL
+#    Makefile: F_CPU = 8000000UL
 #
-# 16 MHz (tashqi kristal):
+# 16 MHz (External crystal):
 #    LFUSE: 0xFF (External Crystal, slow startup)
 #    HFUSE: 0xD9
-#    Makefile da: F_CPU = 16000000UL
-#
+#    Makefile: F_CPU = 16000000UL
+
 # -----------------------------------------------------------------------------------
-# ATmega328P uchun FUSE sozlamalari:
+# FUSE settings for ATmega328P:
 # -----------------------------------------------------------------------------------
-# 1 MHz (CKDIV8 yoqilgan):
+# 1 MHz (CKDIV8 enabled):
 #    LFUSE: 0x62 (Internal RC 8MHz / 8 = 1MHz)
 #    HFUSE: 0xD9
 #    EFUSE: 0xFF
-#    Makefile da: F_CPU = 1000000UL
+#    Makefile: F_CPU = 1000000UL
 #
-# 8 MHz (CKDIV8 o'chirilgan):
+# 8 MHz (CKDIV8 disabled):
 #    LFUSE: 0xE2 (Internal RC 8MHz)
 #    HFUSE: 0xD9
 #    EFUSE: 0xFF
-#    Makefile da: F_CPU = 8000000UL
+#    Makefile: F_CPU = 8000000UL
 #
-# 16 MHz (tashqi kristal):
+# 16 MHz (External crystal):
 #    LFUSE: 0xFF (External Crystal)
 #    HFUSE: 0xD9
 #    EFUSE: 0xFF
-#    Makefile da: F_CPU = 16000000UL
-#
+#    Makefile: F_CPU = 16000000UL
+
 # -----------------------------------------------------------------------------------
-# Fuse bitlarni yozish uchun quyidagi kommentariyani oching va "make fuse" bajaring:
+# To set fuse bits, uncomment the lines below and run: make fuse
 # -----------------------------------------------------------------------------------
 # fuse:
 #	@echo "Setting fuse bits for $(MCU)..."
@@ -162,35 +163,36 @@ clean:
 #	@echo "Fuse settings for $(MCU) are not defined. Please configure manually."
 # endif
 
+
 # -----------------------------------------------------------------------------------
-# DASTURNI YUKLASH (UPLOAD) QOIDASI
+# FLASHING THE PROGRAM TO MICROCONTROLLER
 # -----------------------------------------------------------------------------------
-# Haqiqiy mikrokontrollerga dastur yuklash uchun quyidagi kommentariyani oching
-# va "make flash" buyrug'ini bajaring.
-# Eslatma: AVRDUDE o'rnatilgan va programmer ulangan bo'lishi kerak.
+# To upload the program to a real microcontroller, uncomment the lines below
+# and run "make flash"
+# Note: AVRDUDE must be installed and the programmer must be connected
 # -----------------------------------------------------------------------------------
 # flash: all
 #	@echo "Flashing firmware to $(MCU)..."
 #	$(AVRDUDE) -c $(PROGRAMMER) -p $(MCU) -U flash:w:$(OUT_DIR)/$(TARGET).hex:i
 
 .PHONY: all clean prepare
-# Agar flash va fuse dan foydalanmoqchi bo'lsangiz, quyidagi qatorni oching:
+# Uncomment the following line if using flash or fuse commands
 # .PHONY: all clean prepare flash fuse
 
 
 # ===================================================================================
-# PROTEUS SOZLAMALARI UCHUN MUHIM ESLATMA
+# IMPORTANT NOTES FOR PROTEUS SIMULATION
 # ===================================================================================
-# Proteus simulyatsiyasida delay funksiyalari to'g'ri ishlashi uchun:
+# For _delay_ms and timing functions to work correctly in Proteus:
 #
-# 1. Makefile da F_CPU qiymatini to'g'ri kiriting (masalan, 8000000UL)
-# 2. "make" buyrug'i bilan kompilyatsiya qiling
-# 3. Proteus da mikrokontrollerni tanlang
-# 4. Mikrokontrollerga o'ng tugma bosib "Edit Properties" ni tanlang
-# 5. "Processor Clock Frequency" ni Makefile dagi F_CPU bilan bir xil qiling
-#    - Agar F_CPU = 8000000UL bo'lsa, Proteusda ham 8MHz qo'ying
-#    - Agar F_CPU = 1000000UL bo'lsa, Proteusda ham 1MHz qo'ying
-# 6. out/main.hex faylini mikrokontrollerga yuklang
+# 1. Set the correct F_CPU value in Makefile (e.g., 8000000UL)
+# 2. Compile using "make"
+# 3. In Proteus, select your microcontroller
+# 4. Right-click the microcontroller and choose "Edit Properties"
+# 5. Set the "Processor Clock Frequency" to match F_CPU
+#    - If F_CPU = 8000000UL, set 8MHz in Proteus
+#    - If F_CPU = 1000000UL, set 1MHz in Proteus
+# 6. Load the generated `out/main.hex` file into the microcontroller
 #
-# Bu sozlamalar bir xil bo'lmasa, _delay_ms(1000) 1 sekunddan farq qiladi!
+# If these settings do not match, _delay_ms(1000) will not equal 1 second!
 # ===================================================================================
