@@ -1,0 +1,21 @@
+{
+  "configurations": [
+    {
+      "name": "AVR",
+      "includePath": [
+        "C:/Program Files (x86)/microchip/avr8-gnu-toolchain-win32_x86_64/avr/include",  // AVR include yo‘li
+        "${workspaceFolder}/**"
+      ],
+      "defines": [
+        "__AVR_ATmega8__",
+        "F_CPU=8000000UL"
+      ],
+      "compilerPath": "C:/Program Files (x86)/microchip/avr8-gnu-toolchain-win32_x86_64/bin/avr-gcc.exe",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "gcc-x64"
+    }
+  ],
+  "version": 4
+}
+

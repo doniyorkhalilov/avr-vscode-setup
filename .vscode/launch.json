@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug AVR",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.elf", // <-- TUZATILDI
+            "miDebuggerPath": "C:/Program Files (x86)/Microchip/avr8-gnu-toolchain-win32_x86_64/bin/avr-gdb.exe",
+            "miDebuggerServerAddress": "localhost:3333",
+            "preLaunchTask": "build",
+            "externalConsole": true,
+            "MIMode": "gdb",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "miDebuggerArgs": "-q",
+            "logging": {
+                "moduleLoad": false,
+                "trace": true
+            },
+            "showDisplayString": true
+        }
+    ]
+}
