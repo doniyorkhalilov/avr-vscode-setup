@@ -2,7 +2,9 @@
 
 This project contains a ready-to-use `Makefile` setup for compiling, simulating, and flashing AVR microcontroller projects using **avr-gcc** and **AVRDUDE**.
 ```
-https://github.com/doniyorkhalilov/avr-vscode-setup.git
+https://blog.zakkemble.net/avr-gcc-builds/
+
+https://github.com/ZakKemble/avr-gcc-build/releases/tag/v15.2.0-1
 ```
 ## 📦 Features
 
