@@ -1,7 +1,9 @@
 # AVR Makefile Project Template
 
 This project contains a ready-to-use `Makefile` setup for compiling, simulating, and flashing AVR microcontroller projects using **avr-gcc** and **AVRDUDE**.
-
+```
+https://github.com/doniyorkhalilov/avr-vscode-setup.git
+```
 ## 📦 Features
 
 - Supports **ATmega8** and **ATmega328P**
